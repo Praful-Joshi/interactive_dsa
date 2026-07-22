@@ -1,0 +1,5 @@
+# Single self-contained HTML dashboard, not a real spreadsheet file
+
+The ask was for a "structured spreadsheet document" and a separate "regularly updated locally hosted personal website." We considered a real spreadsheet file (.xlsx or Google Sheets) as the log/source of truth with a separate HTML page for charts, but that's two artifacts to keep in sync and loses the bespoke Tufte-style presentation (`assets/style.css`, `assets/quiz.js`) already used throughout the Teach track.
+
+Instead, both roles are served by one static HTML file: a sortable/filterable table grouped by Pattern (the "spreadsheet" view) plus insight charts (the "website" view), in the same page. The underlying Attempt data lives in a plain JSON file as the actual source of truth; the HTML file gets its data re-embedded inline whenever it's regenerated (rather than fetched at load time), specifically so it opens by double-clicking with no local server and no CORS workaround needed. The trade-off: no live external tool (Excel/Sheets) to hand-manipulate the data directly — all edits to the log go through the same regeneration step.

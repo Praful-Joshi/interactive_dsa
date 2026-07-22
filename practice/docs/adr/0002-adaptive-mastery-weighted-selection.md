@@ -1,0 +1,7 @@
+# Adaptive, mastery-weighted selection instead of plain random
+
+The original ask was a "totally random" question picker. In practice, a feedback loop that's blind to actual performance can't do what was really wanted: hold overall randomness/variety while quietly steering more practice toward Patterns the data shows are weak. So selection works in two phases: Attempts 1-5 are plain random with a pattern-cooldown of 2 (no mastery data exists yet to weight on); from Attempt 6 onward, each Pattern gets a rolling Mastery score (see `../CONTEXT.md`) and selection weight is `(1 - mastery)` blended with a short recency cooldown, so weak/untested Patterns surface more often without ever repeating back-to-back.
+
+Separately, exact-problem repeats are disallowed until the entire multi-thousand-problem Pool is exhausted — *except* that a problem whose most recent Attempt outcome was Partial or Couldn't solve is flagged into a Review queue and may be deliberately re-served after a cooldown (~2-3 weeks) as a distinct pick, independent of the normal Pool draw. This is a genuine trade-off against the literal "shouldn't repeat" instruction — it's a deliberate exception for spaced review of known weak spots, not an accidental repeat.
+
+If this ever proves too opaque or hard to reason about while debugging the picker, the fallback is Phase-1-only (random + pattern cooldown, no mastery weighting, no review queue) — noted here so nobody "fixes" the weighting back to pure random without knowing this was already considered and rejected.

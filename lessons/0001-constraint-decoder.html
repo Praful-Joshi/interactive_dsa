@@ -1,0 +1,149 @@
+<title>Lesson 0001: The Constraint Decoder</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/quiz.js" defer></script>
+
+<nav class="workspace-nav">
+  <a href="../MISSION.md">Mission</a>
+  <a href="../reference/roadmap.html">Roadmap</a>
+  <a href="../reference/complexity-cheatsheet.html">Complexity cheat sheet</a>
+</nav>
+
+<div class="kicker">Lesson 0001 &middot; Week 1 &middot; ~20 minutes</div>
+<h1>The Constraint Decoder</h1>
+<p class="subtitle">The meta-skill underneath every other lesson this month: before you can pick a technique, you have to narrow the search space. This is how you do it in the first 60 seconds of reading a problem.</p>
+
+<div class="callout">
+  <span class="callout-label">Why this is lesson one</span>
+  You said it yourself: you can usually sense a <em>direction</em> on a new problem but not reliably land a complete solution. Most of that gap isn't missing algorithm knowledge — it's not having a fast, disciplined way to go from "problem statement" to "here are the 1-2 techniques worth trying." Everything in <a href="../reference/roadmap.html">the roadmap</a> assumes this triage step. Skip it, and every problem feels like it could be anything.
+</div>
+
+<h2 id="rule-1">Rule 1 — let n tell you the complexity class</h2>
+<p>Every well-posed interview or contest problem gives you two numbers, explicit or implied: the input size <code>n</code> (or value range), and a time budget (interviews: your patience and the interviewer's; judges: an explicit limit, usually assuming ~10⁸ simple operations/second). Divide one by the other and you know the complexity class before you've thought of a single algorithm.</p>
+
+<table>
+  <thead><tr><th>n up to&hellip;</th><th>Target complexity</th><th>What usually fits</th></tr></thead>
+  <tbody>
+    <tr><td>~10-12</td><td>O(n!) or O(2ⁿ &middot; n)</td><td>Brute-force permutations, small backtracking</td></tr>
+    <tr><td>~18-22</td><td>O(2ⁿ &middot; n)</td><td>Bitmask DP over subsets</td></tr>
+    <tr><td>~500-2,000</td><td>O(n&sup2;) or O(n&sup2; log n)</td><td>Pairwise DP, grid DP, brute-force pairs</td></tr>
+    <tr><td>~10⁴-10⁵</td><td>O(n log n)</td><td>Sorting, binary search, heaps, divide &amp; conquer</td></tr>
+    <tr><td>~10⁶-10⁷</td><td>O(n) or tight O(n log n)</td><td>Two pointers, sliding window, hashing, linear DP</td></tr>
+    <tr><td>~10⁹ or a value range (not a count)</td><td>O(log n) or O(&radic;n)</td><td>Binary search on the answer, math/closed-form, matrix exponentiation</td></tr>
+  </tbody>
+</table>
+
+<p>This is a well-known heuristic in competitive programming, not something you're guessing at — see the <a href="https://codeforces.com/blog/entry/104888">Codeforces time complexity guide</a> and the <a href="https://usaco.guide/bronze/time-comp">USACO Guide's page on the same</a>. LeetCode doesn't publish a time limit, but the same table works if you substitute "1-2 seconds of judge time" with "would this obviously time out."</p>
+
+<div class="callout tip">
+  <span class="callout-label">Interview framing</span>
+  Say the quiet part out loud to your interviewer: <em>"n is up to 10⁵, so I want something O(n log n) or better — that rules out the O(n&sup2;) brute force."</em> This is exactly the signal interviewers are listening for. It's also why they write "1 &le; n &le; 10⁵" instead of leaving it out — it's a hint, not decoration.
+</div>
+
+<div class="callout">
+  <span class="callout-label">One nuance: one-shot input vs. a stream of operations</span>
+  The table above assumes n is the size of one input you process once. Plenty of problems instead give you n as a <em>count of operations</em> in a stream — "support up to n calls to insert / query." There, don't divide the table's total-time column by n — look at <em>cost per operation</em> instead. At n = 10<sup>9</sup>, "O(log n) per operation" (&asymp;3&times;10<sup>10</sup> total steps) is still the standard interview-grade answer, but is genuinely too slow for a strict judge — that's the point where real systems trade exactness for O(1)-amortized approximate structures (e.g. <a href="https://en.wikipedia.org/wiki/T-digest">t-digest</a> or the P<sup>2</sup> algorithm for streaming percentiles, both real tools for exactly the "frame-time telemetry" shape below). Union-Find is the rare structure whose per-operation cost is close enough to O(1) (amortized O(&alpha;(n))) that it stays comfortable even at n = 10<sup>9</sup>.
+</div>
+
+<h2 id="rule-2">Rule 2 — let the problem's shape narrow it further</h2>
+<p>Size tells you the complexity budget; the <em>shape</em> of the problem tells you which technique spends that budget. Certain phrases are near-deterministic tells. This list is deliberately short — it's the 20% that catches 80% of problems. Deeper versions of each row are their own lesson later in <a href="../reference/roadmap.html">the roadmap</a>.</p>
+
+<table>
+  <thead><tr><th>If the problem says&hellip;</th><th>Reach for&hellip;</th></tr></thead>
+  <tbody>
+    <tr><td>"contiguous subarray/substring", monotonic constraint</td><td>Sliding window</td></tr>
+    <tr><td>Sorted array/list, look for a pair/triplet</td><td>Two pointers</td></tr>
+    <tr><td>"k-th largest/smallest", "top k", streaming</td><td>Heap</td></tr>
+    <tr><td>"next greater/smaller element"</td><td>Monotonic stack</td></tr>
+    <tr><td>Groups/connectivity from pairwise links</td><td>Union-Find or DFS/BFS</td></tr>
+    <tr><td>Shortest path, weighted graph</td><td>BFS (unweighted) or Dijkstra (weighted, non-negative)</td></tr>
+    <tr><td>Ordering with dependencies</td><td>Topological sort</td></tr>
+    <tr><td>Choices + overlapping subproblems ("min/max ways to&hellip;")</td><td>Dynamic programming</td></tr>
+    <tr><td>All subsets/permutations/valid boards</td><td>Backtracking</td></tr>
+    <tr><td>Range sum/min/max with updates</td><td>Segment tree or Fenwick tree</td></tr>
+  </tbody>
+</table>
+
+<h2 id="quiz">Check yourself</h2>
+<p>Six quick calls — no code, just triage. Each is a constraint or a one-line shape; pick the fit. Immediate feedback below each.</p>
+
+<div class="quiz">
+  <div class="quiz-prompt">1. A problem states n &le; 10<sup>5</sup> and gives you ~1 second. What complexity class should you target?</div>
+  <ul class="quiz-options">
+    <li><button class="quiz-option" data-correct="false">O(n&sup2;) is fine</button></li>
+    <li><button class="quiz-option" data-correct="true">O(n log n) or better</button></li>
+    <li><button class="quiz-option" data-correct="false">O(2<sup>n</sup>) is fine</button></li>
+    <li><button class="quiz-option" data-correct="false">O(n&sup3;) is fine</button></li>
+  </ul>
+  <div class="quiz-feedback"></div>
+</div>
+
+<div class="quiz">
+  <div class="quiz-prompt">2. n &le; 18, and the answer seems to depend on which subset of items you pick. What does that size all but confirm?</div>
+  <ul class="quiz-options">
+    <li><button class="quiz-option" data-correct="false">O(n log n) sorting</button></li>
+    <li><button class="quiz-option" data-correct="false">O(n) linear scan</button></li>
+    <li><button class="quiz-option" data-correct="true">O(2<sup>n</sup> &middot; n) bitmask DP</button></li>
+    <li><button class="quiz-option" data-correct="false">O(log n) binary search</button></li>
+  </ul>
+  <div class="quiz-feedback"></div>
+</div>
+
+<div class="quiz">
+  <div class="quiz-prompt">3. "Find the length of the longest contiguous subarray with sum &le; k, all values positive." Best-fit technique?</div>
+  <ul class="quiz-options">
+    <li><button class="quiz-option" data-correct="true">Sliding window</button></li>
+    <li><button class="quiz-option" data-correct="false">Binary search</button></li>
+    <li><button class="quiz-option" data-correct="false">Union-Find</button></li>
+    <li><button class="quiz-option" data-correct="false">Segment tree</button></li>
+  </ul>
+  <div class="quiz-feedback"></div>
+</div>
+
+<div class="quiz">
+  <div class="quiz-prompt">4. "Given a sorted array, find if any two numbers sum to a target." Best-fit technique?</div>
+  <ul class="quiz-options">
+    <li><button class="quiz-option" data-correct="true">Two pointers</button></li>
+    <li><button class="quiz-option" data-correct="false">Monotonic stack</button></li>
+    <li><button class="quiz-option" data-correct="false">Topological sort</button></li>
+    <li><button class="quiz-option" data-correct="false">Bitmask subset DP</button></li>
+  </ul>
+  <div class="quiz-feedback"></div>
+</div>
+
+<div class="quiz">
+  <div class="quiz-prompt">5. "Return the k-th largest element seen so far in a stream of numbers." Best-fit structure?</div>
+  <ul class="quiz-options">
+    <li><button class="quiz-option" data-correct="false">A max-heap of everything</button></li>
+    <li><button class="quiz-option" data-correct="true">A min-heap of size k</button></li>
+    <li><button class="quiz-option" data-correct="false">A trie of digits</button></li>
+    <li><button class="quiz-option" data-correct="false">A union-find set</button></li>
+  </ul>
+  <div class="quiz-feedback"></div>
+</div>
+
+<div class="quiz">
+  <div class="quiz-prompt">6. "Group friends into circles given pairwise friendship connections, count the circles." Best-fit technique?</div>
+  <ul class="quiz-options">
+    <li><button class="quiz-option" data-correct="true">Union-Find</button></li>
+    <li><button class="quiz-option" data-correct="false">Binary search</button></li>
+    <li><button class="quiz-option" data-correct="false">Sliding window</button></li>
+    <li><button class="quiz-option" data-correct="false">Segment tree</button></li>
+  </ul>
+  <div class="quiz-feedback"></div>
+</div>
+
+<h2 id="apply">Try it yourself — bring these back to the chat</h2>
+<p>Three problem stems you likely haven't seen phrased this way. For each: (a) name the technique family, (b) state the target complexity from n, (c) one sentence on why. Don't code anything yet — this lesson is purely about triage speed. Come back to the chat with your three answers and I'll tell you where the triage was right, wrong, or right-for-the-wrong-reason.</p>
+
+<ol>
+  <li><strong>Frame budget.</strong> A game keeps a rolling buffer of the last <code>n</code> &le; 10<sup>9</sup> frame-time samples and needs the median frame time queried after every new sample arrives.</li>
+  <li><strong>Guild alliances.</strong> An MMO server processes up to 10<sup>9</sup> "these two guilds just allied" events and periodically needs to answer "are guild A and guild B in the same alliance bloc?"</li>
+  <li><strong>Texture atlas.</strong> You have n &le; 20 textures of varying sizes and a fixed atlas width; decide which subset of textures to pack into one atlas row to maximize row utilization without exceeding the width.</li>
+</ol>
+
+<div class="ask-agent">
+  <strong>Ask your teaching agent anything unclear here</strong> — e.g. "why isn't two pointers enough for #1," or "what's the difference between O(n log n) and tight O(n) in practice." I'm your teacher for this course; use me between lessons, not just during them.
+</div>
+
+<hr>
+<p class="subtitle">Next: Lesson 0002 will put the sliding-window and two-pointer rows of the shape table into your fingers — timed implementation, not just recognition. Reference docs: <a href="../reference/complexity-cheatsheet.html">Complexity cheat sheet</a> &middot; <a href="../reference/roadmap.html">4-week roadmap</a>.</p>

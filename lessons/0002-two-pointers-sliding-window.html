@@ -1,0 +1,167 @@
+<title>Lesson 0002: Two Pointers &amp; Sliding Window</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/quiz.js" defer></script>
+
+<nav class="workspace-nav">
+  <a href="./0001-constraint-decoder.html">&larr; Lesson 0001</a>
+  <a href="../reference/roadmap.html">Roadmap</a>
+  <a href="../reference/complexity-cheatsheet.html">Complexity cheat sheet</a>
+</nav>
+
+<div class="kicker">Lesson 0002 &middot; Week 1 &middot; ~25 minutes</div>
+<h1>Two Pointers &amp; Sliding Window</h1>
+<p class="subtitle">In <a href="./0001-constraint-decoder.html">Lesson 0001</a> you correctly named these families on sight. This lesson builds the part that doesn't come from recognition — typing the template correctly, from memory, under time pressure.</p>
+
+<div class="callout">
+  <span class="callout-label">Why fill-in-the-blank, not multiple choice</span>
+  You said the gap isn't just "what technique" — it's reliably landing correct, working code. Recognition quizzes don't train that; retyping the exact line does. The blanks below are graded on exact text, same as a real Python interpreter would be.
+</div>
+
+<h2 id="shapes">Telling the three shapes apart</h2>
+<p>All three move one or two pointers across a sequence in a single O(n) pass — no nested loops. The shape of the problem tells you which one:</p>
+
+<table>
+  <thead><tr><th>Shape</th><th>Tell</th><th>Pointer behavior</th></tr></thead>
+  <tbody>
+    <tr><td>Two pointers (opposite ends)</td><td>Sorted array, look for a pair/triplet</td><td>Start at both ends, move inward</td></tr>
+    <tr><td>Fixed-size window</td><td>"window of size k", "k consecutive"</td><td>Both edges move right together, size never changes</td></tr>
+    <tr><td>Variable-size window</td><td>"at least", "at most", "longest", "shortest"</td><td>Right edge always advances; left edge catches up only when a constraint is violated</td></tr>
+  </tbody>
+</table>
+
+<p>This fixed-vs-variable tell (the "at least/at most/longest/shortest" wording) is exactly the discriminator used in the <a href="https://leetcode.com/discuss/study-guide/4883819/sliding-window-summary/">LeetCode community sliding window study guide</a> — worth reading in full once these templates are in your fingers. Video walkthroughs for both families: <a href="https://neetcode.io/practice/problem-list/sliding-window">NeetCode's Sliding Window set</a> and <a href="https://neetcode.io/courses/advanced-algorithms/3">NeetCode's Two Pointers course</a>.</p>
+
+<h2 id="template-1">Template 1 — Two pointers, opposite ends</h2>
+<p>Canonical use: sorted array, find a pair matching some condition. Fill in the three blanks from memory, then hit Check.</p>
+
+<div class="fillblank" data-correct-msg="That's the whole template." data-incorrect-msg="Close — check the highlighted blank(s) against how the pointers should move.">
+  <div class="fillblank-prompt">Two Sum on a sorted array</div>
+<pre><code>def two_sum_sorted(nums, target):
+    left, right = <input class="fillblank-input" data-answer="0, len(nums) - 1|0,len(nums)-1|0, len(nums)-1|0,len(nums) - 1" size="16">
+    while <input class="fillblank-input" data-answer="left < right|left<right" size="12">:
+        current = nums[left] + nums[right]
+        if current == target:
+            return [left, right]
+        elif current < target:
+            <input class="fillblank-input" data-answer="left += 1|left+=1" size="10">
+        else:
+            right -= 1
+    return []</code></pre>
+  <button class="fillblank-check">Check</button>
+  <div class="fillblank-feedback"></div>
+</div>
+
+<div class="callout tip">
+  <span class="callout-label">Why it works</span>
+  The array is sorted, so if <code>current &lt; target</code> the only way to increase the sum is to move <code>left</code> rightward (every element right of it is &ge;); symmetric logic shrinks from the right. That monotonicity is what makes O(n) possible — no monotonic structure, no two-pointer collapse.
+</div>
+
+<h2 id="template-2">Template 2 — Fixed-size window</h2>
+<p>Canonical use: exact window size k, compute a running aggregate (sum, max, count) in O(1) per step by removing the element that just fell out and adding the one that just came in.</p>
+
+<div class="fillblank">
+  <div class="fillblank-prompt">Maximum sum of any k consecutive elements</div>
+<pre><code>def max_sum_fixed_window(nums, k):
+    window_sum = <input class="fillblank-input" data-answer="sum(nums[:k])|sum(nums[0:k])" size="16">
+    best = window_sum
+    for right in <input class="fillblank-input" data-answer="range(k, len(nums))|range(k,len(nums))" size="20">:
+        window_sum += <input class="fillblank-input" data-answer="nums[right] - nums[right - k]|nums[right]-nums[right-k]|nums[right] - nums[right-k]|nums[right]-nums[right - k]" size="26">
+        best = max(best, window_sum)
+    return best</code></pre>
+  <button class="fillblank-check">Check</button>
+  <div class="fillblank-feedback"></div>
+</div>
+
+<h2 id="template-3">Template 3 — Variable-size window</h2>
+<p>Canonical use: "longest/shortest/at least/at most" — expand <code>right</code> every step; shrink from <code>left</code> only while a constraint is violated (or satisfied, depending on the problem — here, while the window sum has already reached the target, we try to shrink it further to find the minimum).</p>
+
+<div class="fillblank">
+  <div class="fillblank-prompt">Shortest subarray with sum &ge; target (all positive values)</div>
+<pre><code>def min_len_at_least(nums, target):
+    left = 0
+    window_sum = 0
+    best = float('inf')
+    for right in range(len(nums)):
+        window_sum += nums[right]
+        while <input class="fillblank-input" data-answer="window_sum >= target|window_sum>=target" size="20">:
+            best = min(best, <input class="fillblank-input" data-answer="right - left + 1|right-left+1|right - left+1|right-left + 1" size="16">)
+            window_sum -= nums[left]
+            left += 1
+    return best if best != float('inf') else 0</code></pre>
+  <button class="fillblank-check">Check</button>
+  <div class="fillblank-feedback"></div>
+</div>
+
+<div class="callout warn">
+  <span class="callout-label">Gotcha</span>
+  Variable windows only collapse to O(n) when <code>left</code> never moves backward — each element enters and leaves the window at most once, so the total work across the whole run is O(n) even though there's a <code>while</code> nested inside a <code>for</code>. If you ever find yourself resetting <code>left</code> back to an earlier position, you've left the pattern.
+</div>
+
+<h2 id="quiz">Which shape is it?</h2>
+<p>New phrasings, same three shapes. No n this time — pure shape recognition.</p>
+
+<div class="quiz">
+  <div class="quiz-prompt">1. "Given an array and integer k, find the maximum sum of any k consecutive elements."</div>
+  <ul class="quiz-options">
+    <li><button class="quiz-option" data-correct="false">Two pointers, opposite ends</button></li>
+    <li><button class="quiz-option" data-correct="true">Fixed-size window</button></li>
+    <li><button class="quiz-option" data-correct="false">Variable-size window</button></li>
+    <li><button class="quiz-option" data-correct="false">Union-Find</button></li>
+  </ul>
+  <div class="quiz-feedback"></div>
+</div>
+
+<div class="quiz">
+  <div class="quiz-prompt">2. "Given a string, find the length of the smallest substring containing at least one of every character in a target set."</div>
+  <ul class="quiz-options">
+    <li><button class="quiz-option" data-correct="false">Fixed-size window</button></li>
+    <li><button class="quiz-option" data-correct="true">Variable-size window</button></li>
+    <li><button class="quiz-option" data-correct="false">Two pointers, opposite ends</button></li>
+    <li><button class="quiz-option" data-correct="false">Monotonic stack</button></li>
+  </ul>
+  <div class="quiz-feedback"></div>
+</div>
+
+<div class="quiz">
+  <div class="quiz-prompt">3. "Given a sorted array, determine whether any pair of elements sums to zero."</div>
+  <ul class="quiz-options">
+    <li><button class="quiz-option" data-correct="true">Two pointers, opposite ends</button></li>
+    <li><button class="quiz-option" data-correct="false">Fixed-size window</button></li>
+    <li><button class="quiz-option" data-correct="false">Variable-size window</button></li>
+    <li><button class="quiz-option" data-correct="false">Binary search on the answer</button></li>
+  </ul>
+  <div class="quiz-feedback"></div>
+</div>
+
+<div class="quiz">
+  <div class="quiz-prompt">4. "Given a binary array, find the longest subarray containing at most k zeros."</div>
+  <ul class="quiz-options">
+    <li><button class="quiz-option" data-correct="false">Two pointers, opposite ends</button></li>
+    <li><button class="quiz-option" data-correct="false">Fixed-size window</button></li>
+    <li><button class="quiz-option" data-correct="true">Variable-size window</button></li>
+    <li><button class="quiz-option" data-correct="false">Segment tree</button></li>
+  </ul>
+  <div class="quiz-feedback"></div>
+</div>
+
+<h2 id="apply">Try it yourself — actual Python this time</h2>
+<p>Three problems, one per template above. Set the timer per problem if you want the interview-pressure version (~15 min each is a reasonable first pass — don't worry about hitting it today). Write real, runnable Python and bring it back to the chat; I'll run it against test cases and give feedback.</p>
+
+<div class="timer-widget" data-seconds="900">
+  <div class="timer-display">15:00</div>
+  <button data-timer-start>Start</button>
+  <button data-timer-reset>Reset</button>
+</div>
+
+<ol>
+  <li><strong>Opposite-ends two pointers.</strong> Given a sorted list of ints, return <code>True</code> if any two <em>distinct</em> indices sum to a given target, else <code>False</code>.</li>
+  <li><strong>Fixed window.</strong> A profiler records <code>n</code> per-frame GPU times. Given the samples and a window size <code>k</code>, return the highest <em>average</em> GPU time over any <code>k</code> consecutive frames (as a float).</li>
+  <li><strong>Variable window.</strong> A texture row is given as a list of 0/1 alpha values (1 = opaque). You may flip at most <code>k</code> transparent (0) pixels to opaque. Return the length of the longest run of opaque pixels you can create.</li>
+</ol>
+
+<div class="ask-agent">
+  <strong>Stuck mid-problem?</strong> Ask your teaching agent for a nudge rather than the answer outright — e.g. "what should my while-loop condition be for #3?" Bring whatever you've got, even half-working, back to the chat.
+</div>
+
+<hr>
+<p class="subtitle">Next: Lesson 0003 moves to binary search — on arrays, and the "search on the answer" variant that turns a large-n optimization problem into a monotonic yes/no predicate. Reference docs: <a href="../reference/complexity-cheatsheet.html">Complexity cheat sheet</a> &middot; <a href="../reference/roadmap.html">4-week roadmap</a>.</p>

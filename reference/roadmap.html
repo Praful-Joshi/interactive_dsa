@@ -1,0 +1,69 @@
+<title>4-Week Roadmap — DSA Mastery</title>
+<link rel="stylesheet" href="../assets/style.css">
+
+<nav class="workspace-nav">
+  <a href="../lessons/0001-constraint-decoder.html">&larr; Lesson 0001</a>
+  <a href="./complexity-cheatsheet.html">Complexity cheat sheet</a>
+  <a href="../MISSION.md">Mission</a>
+</nav>
+
+<div class="kicker">Reference &middot; the map for the month</div>
+<h1>4-Week Roadmap</h1>
+<p class="subtitle">Started 2026-07-09. This is a topic sequence, not a rigid calendar — actual pacing adapts to how fast concepts land (tracked in <code>learning-records/</code>). ~2hrs weekday, ~3-4hrs weekend as budgeted in <a href="../MISSION.md">MISSION.md</a>.</p>
+
+<div class="callout tip">
+  <span class="callout-label">How to read this</span>
+  Every week mixes three things: a <strong>new pattern</strong> (knowledge), <strong>timed implementation drills</strong> (fluency), and at least one <strong>unusual problem</strong> pulling on your graphics/game-dev background. Weeks interleave old patterns back in rather than dropping them — that's deliberate spacing, not repetition for its own sake.
+</div>
+
+<h2>Week 1 — Linear patterns &amp; the meta-skill</h2>
+<p>Goal: rebuild instant pattern-recognition on the "easy to underestimate" categories, and install the master heuristic (constraints &rarr; technique) that every later week leans on.</p>
+<ul>
+  <li>Constraint-to-technique decoder (the meta-skill — <a href="../lessons/0001-constraint-decoder.html">Lesson 0001</a>)</li>
+  <li>Arrays, hashing, prefix sums</li>
+  <li>Two pointers &amp; sliding window (fixed + variable size)</li>
+  <li>Binary search — on arrays, and "on the answer" (monotonic predicate search)</li>
+  <li>Stacks, monotonic stacks/queues</li>
+  <li>Recursion fluency refresher (base cases, call stack cost, converting to iterative)</li>
+</ul>
+
+<h2>Week 2 — Trees, graphs, and the structures built on them</h2>
+<p>Goal: every traversal and shortest-path template coded from memory; know which structure (heap vs. BST vs. trie vs. DSU) each problem shape wants.</p>
+<ul>
+  <li>Tree traversals (recursive + iterative), BST properties and operations</li>
+  <li>Heaps / priority queues — k-th largest, merge-k, scheduling problems</li>
+  <li>Tries — prefix problems, word search boards</li>
+  <li>Graph BFS/DFS, connected components, bipartiteness</li>
+  <li>Topological sort, cycle detection</li>
+  <li>Union-Find (DSU) — with path compression + union by rank</li>
+  <li>Shortest paths — Dijkstra, and when Bellman-Ford/Floyd-Warshall actually earn their keep</li>
+  <li>Unusual: spatial structures (quadtree / k-d tree) — home turf from graphics</li>
+</ul>
+
+<h2>Week 3 — Dynamic programming &amp; backtracking</h2>
+<p>Goal: recognize a DP-shaped problem on sight, choose a state definition fast, and stop fearing exponential search — backtracking with pruning as the fallback when DP's optimal substructure doesn't hold.</p>
+<ul>
+  <li>1D DP (climbing stairs family, house robber, decode ways)</li>
+  <li>Knapsack family (0/1, unbounded, subset sum)</li>
+  <li>2D / grid DP, string DP (edit distance, LCS, palindrome partitioning)</li>
+  <li>Interval DP, DP on trees</li>
+  <li>Bitmask DP (small-n subset state)</li>
+  <li>Backtracking — subsets, permutations, combinations, N-Queens-style board search, pruning strategy</li>
+  <li>Greedy — and how to justify (exchange argument / matroid intuition) rather than guess</li>
+</ul>
+
+<h2>Week 4 — Advanced structures, math/bitwise, and interview craft</h2>
+<p>Goal: close the remaining knowledge gaps (the genuinely-new-to-you corners), then shift fully to timed, interview-shaped practice.</p>
+<ul>
+  <li>Bit manipulation — XOR tricks, bitmasks, counting bits, subset enumeration via bits</li>
+  <li>Math for interviews — number theory (GCD/primes/modular arithmetic), combinatorics, arithmetic/geometric sequences</li>
+  <li>Segment trees &amp; Fenwick trees — range query/update</li>
+  <li>Sliding window maximum (monotonic deque), advanced two-pointer variants</li>
+  <li>Unusual: computational geometry &amp; simulation problems</li>
+  <li>Full timed mock interviews (45-60 min, talk-aloud), mixed/interleaved problem sets</li>
+  <li>Tradeoff review — space/time tradeoffs, in-place vs. extra memory, streaming vs. batch (drawing on your systems background)</li>
+</ul>
+
+<div class="ask-agent">
+  <strong>Want to reorder or reweight a week?</strong> Say so — this roadmap updates as your actual pace and interests (via <code>learning-records/</code>) reveal what needs more or less time.
+</div>

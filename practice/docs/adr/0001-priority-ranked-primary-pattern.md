@@ -1,0 +1,5 @@
+# Single primary Pattern per problem, resolved by priority-ranked Topic list
+
+LeetCode Topics are multi-valued and mix generic data-structure tags (Array, String, Hash Table) with genuine technique tags (Monotonic Stack, Union Find, Sliding Window) — e.g. "Trapping Rain Water" carries both Two Pointers and Dynamic Programming and Monotonic Stack. We considered treating problems as multi-label (belonging to every canonical Pattern their Topics touch), which is more faithful to reality, but it makes both the pattern-cooldown rule and the dashboard's group-by-Pattern view ambiguous — a single problem could satisfy or violate cooldown for several Patterns at once.
+
+Instead, each problem resolves to exactly one primary Pattern via a hand-authored priority-ranked list of Topic → Pattern mappings (specific technique tags outrank generic ones; first match in priority order wins). All of a problem's raw Topics are still stored as secondary tags for filtering, but only the primary Pattern feeds selection cooldown, mastery scoring, and dashboard grouping.

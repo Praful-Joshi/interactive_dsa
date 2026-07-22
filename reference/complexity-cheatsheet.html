@@ -1,0 +1,86 @@
+<title>Complexity Cheat Sheet — DSA Reference</title>
+<link rel="stylesheet" href="../assets/style.css">
+
+<nav class="workspace-nav">
+  <a href="../lessons/0001-constraint-decoder.html">&larr; Lesson 0001</a>
+  <a href="./roadmap.html">Roadmap</a>
+  <a href="../MISSION.md">Mission</a>
+</nav>
+
+<div class="kicker">Reference &middot; print this one</div>
+<h1>Complexity Cheat Sheet</h1>
+<p class="subtitle">Every Big-O fact you're expected to produce instantly in an interview, in one page. Python-specific gotchas at the bottom — this is where "I know the theory" and "I wrote correct Python" diverge.</p>
+
+<h2 id="data-structures">Data structure operations</h2>
+<table>
+  <thead><tr><th>Structure</th><th>Access</th><th>Search</th><th>Insert</th><th>Delete</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>Array / Python <code>list</code></td><td>O(1)</td><td>O(n)</td><td>O(n)&dagger;</td><td>O(n)</td><td>&dagger;<code>append</code> is O(1) amortized; <code>insert(0, x)</code> is O(n)</td></tr>
+    <tr><td>Linked list</td><td>O(n)</td><td>O(n)</td><td>O(1)</td><td>O(1)</td><td>O(1) only if you already hold the node/pointer</td></tr>
+    <tr><td><code>collections.deque</code></td><td>O(n)</td><td>O(n)</td><td>O(1) both ends</td><td>O(1) both ends</td><td>Not O(1) for middle insert — it's a doubly linked list of blocks</td></tr>
+    <tr><td>Stack (list)</td><td>O(1) top</td><td>O(n)</td><td>O(1)</td><td>O(1)</td><td>Use a Python <code>list</code>, push/pop from the end</td></tr>
+    <tr><td>Queue</td><td>O(1) front</td><td>O(n)</td><td>O(1)</td><td>O(1)</td><td>Use <code>deque</code>, never a plain <code>list</code> (popleft is O(n) on a list)</td></tr>
+    <tr><td>Hash map / <code>dict</code>, <code>set</code></td><td>&mdash;</td><td>O(1) avg, O(n) worst</td><td>O(1) avg</td><td>O(1) avg</td><td>Worst case from hash collisions is essentially never hit in interviews — say "O(1) average" and move on</td></tr>
+    <tr><td>Balanced BST</td><td>O(log n)</td><td>O(log n)</td><td>O(log n)</td><td>O(log n)</td><td>Python has no built-in; <code>sortedcontainers.SortedList</code> is the practical stand-in</td></tr>
+    <tr><td>Binary heap / <code>heapq</code></td><td>O(1) min</td><td>O(n)</td><td>O(log n)</td><td>O(log n)</td><td><code>heapq</code> is min-heap only — negate values for a max-heap</td></tr>
+    <tr><td>Trie</td><td>&mdash;</td><td>O(k)</td><td>O(k)</td><td>O(k)</td><td>k = key length, independent of n entries — this is the whole point of a trie</td></tr>
+    <tr><td>Union-Find (path compression + union by rank)</td><td>&mdash;</td><td>O(&alpha;(n))</td><td>O(&alpha;(n))</td><td>&mdash;</td><td>&alpha; = inverse Ackermann, effectively O(1) for any realistic n</td></tr>
+    <tr><td>Segment tree</td><td>O(log n)</td><td>O(log n)</td><td>O(log n) update</td><td>&mdash;</td><td>Range query + point/range update in O(log n); build is O(n)</td></tr>
+    <tr><td>Fenwick / BIT</td><td>O(log n)</td><td>O(log n)</td><td>O(log n)</td><td>&mdash;</td><td>Prefix-sum-shaped queries only, but far less code than a segment tree</td></tr>
+  </tbody>
+</table>
+
+<h2 id="sorting">Sorting</h2>
+<table>
+  <thead><tr><th>Algorithm</th><th>Best</th><th>Average</th><th>Worst</th><th>Space</th><th>Stable?</th></tr></thead>
+  <tbody>
+    <tr><td>Timsort (Python's <code>sorted</code>/<code>.sort()</code>)</td><td>O(n)</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n)</td><td>Yes</td></tr>
+    <tr><td>Merge sort</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n)</td><td>Yes</td></tr>
+    <tr><td>Quicksort</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n&sup2;)</td><td>O(log n)</td><td>No</td></tr>
+    <tr><td>Heapsort</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n log n)</td><td>O(1)</td><td>No</td></tr>
+    <tr><td>Counting / radix / bucket sort</td><td>O(n + k)</td><td>O(n + k)</td><td>O(n + k)</td><td>O(n + k)</td><td>Yes (counting/radix)</td></tr>
+  </tbody>
+</table>
+
+<h2 id="graph">Graph &amp; classic algorithms</h2>
+<table>
+  <thead><tr><th>Algorithm</th><th>Time</th><th>Space</th><th>Use for</th></tr></thead>
+  <tbody>
+    <tr><td>BFS / DFS</td><td>O(V + E)</td><td>O(V)</td><td>Reachability, shortest path on unweighted graphs, connected components</td></tr>
+    <tr><td>Dijkstra (binary heap)</td><td>O((V + E) log V)</td><td>O(V)</td><td>Shortest path, non-negative weights</td></tr>
+    <tr><td>Bellman-Ford</td><td>O(V &middot; E)</td><td>O(V)</td><td>Shortest path with negative weights; detects negative cycles</td></tr>
+    <tr><td>Floyd-Warshall</td><td>O(V&sup3;)</td><td>O(V&sup2;)</td><td>All-pairs shortest path, small V</td></tr>
+    <tr><td>Topological sort (Kahn's / DFS)</td><td>O(V + E)</td><td>O(V)</td><td>DAG ordering, dependency resolution, cycle detection</td></tr>
+    <tr><td>Kruskal's MST</td><td>O(E log E)</td><td>O(V)</td><td>Minimum spanning tree, sparse graphs (needs Union-Find)</td></tr>
+    <tr><td>Prim's MST</td><td>O(E log V)</td><td>O(V)</td><td>Minimum spanning tree, dense graphs</td></tr>
+  </tbody>
+</table>
+
+<h2 id="techniques">Technique complexities</h2>
+<table>
+  <thead><tr><th>Technique</th><th>Time</th><th>When it applies</th></tr></thead>
+  <tbody>
+    <tr><td>Two pointers</td><td>O(n)</td><td>Sorted array / linked list, looking for a pair/window property</td></tr>
+    <tr><td>Sliding window</td><td>O(n)</td><td>Contiguous subarray/substring with a monotonic constraint</td></tr>
+    <tr><td>Binary search</td><td>O(log n)</td><td>Sorted data, or "search on the answer" over a monotonic predicate</td></tr>
+    <tr><td>Backtracking</td><td>O(b&sup>d</sup>) branching&times;depth</td><td>Exhaustive search over combinatorial state (subsets, permutations, boards)</td></tr>
+    <tr><td>DP</td><td>O(states &times; transition cost)</td><td>Overlapping subproblems + optimal substructure</td></tr>
+    <tr><td>Bitmask DP</td><td>O(2&sup>n</sup> &times; n)</td><td>Small n (&le;20-ish), subset-shaped state</td></tr>
+  </tbody>
+</table>
+
+<h2 id="python-gotchas">Python-specific gotchas</h2>
+<ul>
+  <li><code>list.append(x)</code> is O(1) amortized. <code>list.insert(0, x)</code> and <code>list.pop(0)</code> are O(n) — use <code>collections.deque</code> if you need queue behavior.</li>
+  <li>String concatenation in a loop (<code>s += x</code>) is O(n&sup2;) total because strings are immutable — build a list and <code>''.join(list)</code> instead, which is O(n).</li>
+  <li>Slicing (<code>a[i:j]</code>) copies — O(k) time and space for a slice of length k. Easy to accidentally turn an O(n) algorithm into O(n&sup2;) by slicing inside a loop.</li>
+  <li><code>in</code> on a <code>list</code> is O(n); <code>in</code> on a <code>set</code>/<code>dict</code> is O(1) average. A common silent bug: using a list where you meant a set for membership checks.</li>
+  <li><code>heapq</code> only implements a min-heap. For a max-heap, push negated values (or tuples with a negated first field).</li>
+  <li><code>sorted(key=...)</code> and <code>.sort(key=...)</code> are O(n log n) regardless of key complexity — but the key function itself runs n log n times, so an O(k) key makes it O(nk log n).</li>
+  <li>Default recursion limit is ~1000 (<code>sys.setrecursionlimit</code> to raise it) — deep recursion (e.g. DFS on a skewed tree/graph with 10⁴+ nodes) can blow the stack. Prefer an explicit stack for anything that might recurse deep.</li>
+  <li>Tuple/frozenset are hashable (usable as dict keys / set members); list/dict/set are not. Memoization keys often need a tuple, not a list.</li>
+</ul>
+
+<div class="ask-agent">
+  <strong>Stuck on why one of these is true?</strong> Ask your teaching agent to derive it from first principles — e.g. "why is amortized append O(1)?" or "walk me through why union-find with path compression is O(α(n))."
+</div>
